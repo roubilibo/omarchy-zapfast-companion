@@ -30,6 +30,12 @@ BarWidget {
     root.popupOpen = false
   }
 
+  function triggerPress(button) {
+    if (button !== Qt.LeftButton) return
+    toggleProc.command = [root.toggleScript]
+    toggleProc.running = true
+  }
+
   function close() { root.popupOpen = false }
 
   Component.onCompleted: root.refresh()
@@ -103,15 +109,9 @@ BarWidget {
 
   MouseArea {
     anchors.fill: parent
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
-    cursorShape: Qt.PointingHandCursor
+    acceptedButtons: Qt.RightButton
     onClicked: function(mouse) {
-      if (mouse.button === Qt.RightButton) {
-        root.popupOpen = true
-        return
-      }
-      toggleProc.command = [root.toggleScript]
-      toggleProc.running = true
+      root.popupOpen = true
     }
   }
 
