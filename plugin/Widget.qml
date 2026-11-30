@@ -89,6 +89,7 @@ BarWidget {
 
     Text {
       anchors.centerIn: parent
+      anchors.verticalCenterOffset: 1
       text: root.unreadBadge
       textFormat: Text.PlainText
       color: "#ffffff"
