@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "roubilibo.zapfast-companion",
+  "name": "ZapFast Companion",
+  "version": "0.1.0",
+  "author": "roubilibo",
+  "license": "MIT",
+  "description": "Bar controls and a shortcut for ZapFast Plus.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget": "plugin/Widget.qml"},
+  "barWidget": {
+    "displayName": "ZapFast Companion",
+    "description": "Show and control ZapFast Plus.",
+    "category": "Messaging",
+    "aliases": ["zapfast", "whatsapp", "wa"],
+    "allowMultiple": false,
+    "defaultSection": "centerEnd",
+    "defaults": {"icon": ""},
+    "schema": []
+  }
+}

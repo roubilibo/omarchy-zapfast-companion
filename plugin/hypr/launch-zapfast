@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+shopt -s nullglob
+images=()
+for image in "${HOME:?}/Applications"/zapfast-*.AppImage; do
+  [[ -f "$image" && -x "$image" ]] && images+=("$image")
+done
+
+if ((${#images[@]})); then
+  latest=$(printf '%s\n' "${images[@]}" | sort -V | tail -n 1)
+  exec "$latest" "$@"
+fi
+
+command -v zapfast >/dev/null 2>&1 || {
+  echo "No ZapFast AppImage or zapfast executable was found." >&2
+  exit 127
+}
+exec zapfast "$@"

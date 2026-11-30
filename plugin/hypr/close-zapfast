@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+zapfast_class='zapfast'
+hyprctl clients -j | jq -r --arg class "$zapfast_class" \
+  '.[] | select(.class == $class or .initialClass == $class) | .address' |
+  while IFS= read -r address; do
+    [[ -n "$address" ]] &&
+      hyprctl dispatch "hl.dsp.window.close({ window = 'address:$address' })" >/dev/null
+  done

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+plugin_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+launcher="$plugin_dir/launch-zapfast"
+status_reader="$plugin_dir/../../scripts/read_unread_badge.py"
+
+"$launcher" quit
+for _ in {1..30}; do
+  if ! python3 "$status_reader" | jq -e '.running == true' >/dev/null; then
+    break
+  fi
+  sleep 0.1
+done
+
+if python3 "$status_reader" | jq -e '.running == true' >/dev/null; then
+  echo "ZapFast did not quit; refusing to start a second instance." >&2
+  exit 1
+fi
+
+setsid "$launcher" >/dev/null 2>&1 &

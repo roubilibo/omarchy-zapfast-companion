@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+zapfast_class='zapfast'
+plugin_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+launcher="$plugin_dir/launch-zapfast"
+
+clients=$(hyprctl clients -j)
+address=$(jq -r --arg class "$zapfast_class" \
+  '[.[] | select(.class == $class or .initialClass == $class)][0].address // ""' \
+  <<<"$clients")
+
+if [[ -z "$address" ]]; then
+  # With a running instance this asks ZapFast to show its window; otherwise it
+  # starts the application normally.
+  setsid "$launcher" >/dev/null 2>&1 &
+  exit 0
+fi
+
+active_address=$(hyprctl activewindow -j | jq -r '.address // ""')
+if [[ "$active_address" == "$address" ]]; then
+  hyprctl dispatch "hl.dsp.window.close({ window = 'address:$address' })" >/dev/null
+else
+  hyprctl dispatch "hl.dsp.focus({ window = 'address:$address' })" >/dev/null
+fi
