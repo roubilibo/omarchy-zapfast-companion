@@ -20,4 +20,4 @@ python3 "$repo_dir/tests/test_unread_badge.py"
 python3 "$repo_dir/tests/test_launch_zapfast.py"
 omarchy plugin validate "$repo_dir"
 
-echo "ZapFast Companion checks passed."
+echo "ZapFast Plus Widget checks passed."

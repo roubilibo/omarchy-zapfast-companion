@@ -1,4 +1,4 @@
-# ZapFast Companion
+# ZapFast Plus Widget
 
 An Omarchy bar plugin for ZapFast Plus.
 
@@ -14,6 +14,23 @@ An Omarchy bar plugin for ZapFast Plus.
   D-Bus update signals, with the StatusNotifierItem icon as the initial fallback.
   Signal counts display up to `99+`; the icon fallback mirrors ZapFast's `1`–`9`,
   then `9+` display.
+
+## Install ZapFast Plus
+
+Install ZapFast Plus before enabling this widget. Choose either option:
+
+- **AUR (Arch Linux):** install the prebuilt package with `yay -S zapfast-plus-bin`.
+- **AppImage:** download the Linux AppImage for your architecture from the
+  [ZapFast Plus GitHub releases](https://github.com/lucasapolinarioo/zapfast-plus/releases/latest).
+  Place the `zapfast-*.AppImage` file in `~/Applications` and make it executable:
+
+  ```bash
+  mkdir -p "$HOME/Applications"
+  chmod +x "$HOME/Applications"/zapfast-*.AppImage
+  ```
+
+The widget launches the newest AppImage in `~/Applications` when one is present.
+Otherwise, it runs `zapfast` from `PATH` (provided by the AUR package).
 
 Add this loader to `~/.config/hypr/bindings.lua`:
 

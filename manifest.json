@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "roubilibo.zapfast-companion",
-  "name": "ZapFast Companion",
+  "name": "ZapFast Plus Widget",
   "version": "0.1.0",
   "author": "roubilibo",
   "license": "MIT",
@@ -9,7 +9,7 @@
   "kinds": ["bar-widget"],
   "entryPoints": {"barWidget": "plugin/Widget.qml"},
   "barWidget": {
-    "displayName": "ZapFast Companion",
+    "displayName": "ZapFast Plus Widget",
     "description": "Show and control ZapFast Plus.",
     "category": "Messaging",
     "aliases": ["zapfast", "whatsapp", "wa"],
