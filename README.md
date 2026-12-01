@@ -10,9 +10,10 @@ An Omarchy bar plugin for ZapFast Plus.
 - Toggle and restart prefer the newest executable `~/Applications/zapfast-*.AppImage`,
   falling back to `zapfast` on `PATH` only when no AppImage is present.
 - Does not use a special workspace or Chromium extensions.
-- Shows ZapFast's unread badge on the bar icon by reading the count encoded in
-  its StatusNotifierItem icon over the user D-Bus session. The badge follows
-  ZapFast's display: `1`–`9`, then `9+` for ten or more unread chats.
+- Shows ZapFast's unread badge on the bar icon from its Unity LauncherEntry
+  D-Bus update signals, with the StatusNotifierItem icon as the initial fallback.
+  Signal counts display up to `99+`; the icon fallback mirrors ZapFast's `1`–`9`,
+  then `9+` display.
 
 Add this loader to `~/.config/hypr/bindings.lua`:
 

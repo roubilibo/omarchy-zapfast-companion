@@ -15,6 +15,7 @@ BarWidget {
   readonly property string restartScript: root.pluginDir + "/plugin/hypr/restart-zapfast"
   property bool zapfastRunning: false
   property string unreadBadge: ""
+  property bool launcherEntrySeen: false
   property bool popupOpen: false
 
   implicitWidth: Style.bar.statusSlot
@@ -57,11 +58,43 @@ BarWidget {
         try {
           const status = JSON.parse(text.trim())
           root.zapfastRunning = status.running === true
-          root.unreadBadge = /^(?:[1-9]|9\+)$/.test(status.badge) ? status.badge : ""
+          if (!root.zapfastRunning) {
+            root.unreadBadge = ""
+            root.launcherEntrySeen = false
+          } else if (!root.launcherEntrySeen) {
+            root.unreadBadge = /^(?:[1-9]|9\+)$/.test(status.badge) ? status.badge : ""
+          }
         } catch (error) {
           root.zapfastRunning = false
           root.unreadBadge = ""
+          root.launcherEntrySeen = false
         }
+      }
+    }
+  }
+
+  Process {
+    id: launcherEntryProc
+    running: true
+    command: [
+      "busctl", "--user", "monitor", "--json=short",
+      "--match=type='signal',interface='com.canonical.Unity.LauncherEntry'"
+    ]
+
+    stdout: SplitParser {
+      onRead: function(line) {
+        try {
+          const msg = JSON.parse(line)
+          if (!msg.payload || !msg.payload.data || msg.payload.data[0] !== "application://zapfast.desktop") return
+
+          const props = msg.payload.data[1] || {}
+          const visible = props["count-visible"] ? props["count-visible"].data === true : false
+          const count = (visible && props.count) ? Number(props.count.data) : 0
+          if (!isFinite(count) || count < 0 || Math.floor(count) !== count) return
+
+          root.launcherEntrySeen = true
+          root.unreadBadge = count > 99 ? "99+" : count > 0 ? String(count) : ""
+        } catch (error) {}
       }
     }
   }
@@ -87,7 +120,7 @@ BarWidget {
     visible: root.unreadBadge.length > 0
     x: (parent.width - 16) / 2 + 8
     y: (parent.height - 16) / 2 - 2
-    width: root.unreadBadge === "9+" ? 15 : 10
+    width: root.unreadBadge.length >= 3 ? 18 : root.unreadBadge.length === 2 ? 15 : 10
     height: 10
     radius: 5
     color: "#f72525"
@@ -100,7 +133,7 @@ BarWidget {
       textFormat: Text.PlainText
       color: "#ffffff"
       font.family: Style.font.menuFamily
-      font.pixelSize: root.unreadBadge === "9+" ? 8 : 9
+      font.pixelSize: root.unreadBadge.length >= 3 ? 7 : root.unreadBadge.length === 2 ? 8 : 9
       font.bold: true
       horizontalAlignment: Text.AlignHCenter
       verticalAlignment: Text.AlignVCenter
