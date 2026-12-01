@@ -5,7 +5,7 @@ An Omarchy bar plugin for ZapFast Plus.
 - Uses the WhatsApp brand icon.
 - Left-click or `Super+Shift+W` shows/focuses ZapFast; when focused, the
   shortcut closes its window to the tray.
-- Right-click offers **Close WhatsApp** (close the window to the tray) and
+- Right-click offers **Close WhatsApp** (quit ZapFast Plus) and
   **Restart WhatsApp** (quit and relaunch ZapFast).
 - Toggle and restart prefer the newest executable `~/Applications/zapfast-*.AppImage`,
   falling back to `zapfast` on `PATH` only when no AppImage is present.
