@@ -62,3 +62,14 @@ end
 ```
 
 Run `hyprctl reload` after adding or changing the shortcut loader.
+
+## Remove
+
+Remove the widget with Omarchy's plugin manager:
+
+```bash
+omarchy plugin remove roubilibo.zapfastplus-widget
+```
+
+If you added the `Super+Shift+W` loader, also remove its marked block from
+`~/.config/hypr/bindings.lua` and run `hyprctl reload`.
