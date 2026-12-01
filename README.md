@@ -35,18 +35,18 @@ Otherwise, it runs `zapfast` from `PATH` (provided by the AUR package).
 Add this loader to `~/.config/hypr/bindings.lua`:
 
 ```lua
--- BEGIN roubilibo.zapfast-companion
+-- BEGIN roubilibo.zapfastplus-widget
 do
   local home = os.getenv("HOME") or ""
   local plugin = home
-    .. "/.config/omarchy/plugins/roubilibo.zapfast-companion/plugin/hypr/plugin.lua"
+    .. "/.config/omarchy/plugins/roubilibo.zapfastplus-widget/plugin/hypr/plugin.lua"
   local file = io.open(plugin, "r")
   if file then
     file:close()
     pcall(dofile, plugin)
   end
 end
--- END roubilibo.zapfast-companion
+-- END roubilibo.zapfastplus-widget
 ```
 
 Run `hyprctl reload` after adding or changing the shortcut loader.

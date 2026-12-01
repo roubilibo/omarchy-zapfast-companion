@@ -6,10 +6,10 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "roubilibo.zapfast-companion"
+  moduleName: "roubilibo.zapfastplus-widget"
 
   readonly property string pluginDir:
-    Quickshell.env("HOME") + "/.config/omarchy/plugins/roubilibo.zapfast-companion"
+    Quickshell.env("HOME") + "/.config/omarchy/plugins/roubilibo.zapfastplus-widget"
   readonly property string toggleScript: root.pluginDir + "/plugin/hypr/toggle-zapfast"
   readonly property string closeScript: root.pluginDir + "/plugin/hypr/close-zapfast"
   readonly property string restartScript: root.pluginDir + "/plugin/hypr/restart-zapfast"
