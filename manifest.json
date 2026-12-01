@@ -14,7 +14,7 @@
     "category": "Messaging",
     "aliases": ["zapfast", "whatsapp", "wa"],
     "allowMultiple": false,
-    "defaultSection": "centerEnd",
+    "defaultSection": "right",
     "defaults": {"icon": ""},
     "schema": []
   }
