@@ -32,6 +32,18 @@ Install ZapFast Plus before enabling this widget. Choose either option:
 The widget launches the newest AppImage in `~/Applications` when one is present.
 Otherwise, it runs `zapfast` from `PATH` (provided by the AUR package).
 
+## Install the widget in Omarchy
+
+Install and enable the widget with Omarchy's plugin manager:
+
+```bash
+omarchy plugin add https://github.com/roubilibo/omarchy-zapfast-companion.git --enable
+```
+
+Choose a bar section when prompted. The default is `centerEnd`.
+
+## Enable the `Super+Shift+W` shortcut
+
 Add this loader to `~/.config/hypr/bindings.lua`:
 
 ```lua
