@@ -24,8 +24,8 @@ Install ZapFast Plus before enabling this widget. Choose either option:
 - **AUR (Arch Linux):** install the prebuilt package with `yay -S zapfast-plus-bin`.
 - **AppImage:** download a versioned Linux AppImage from a specific
   [ZapFast Plus release](https://github.com/lucasapolinarioo/zapfast-plus/releases/tag/v0.24.1),
-  then verify its SHA-256 against that release's `checksums.txt` before making
-  it executable. This example pins version `0.24.1`:
+  then verify it against the digest pinned in this plugin before making it
+  executable. This example pins version `0.24.1`:
 
   ```bash
   set -euo pipefail
@@ -38,13 +38,15 @@ Install ZapFast Plus before enabling this widget. Choose either option:
   asset="zapfast-${version}-${arch}.AppImage"
   release="https://github.com/lucasapolinarioo/zapfast-plus/releases/download/v${version}"
   app_dir="$HOME/Applications"
-  mkdir -p "$HOME/Applications"
+  case "$asset" in
+    zapfast-0.24.1-x86_64.AppImage) expected_sha256=52f7f45afddadddf58dd60322defc91410abb463f030031a1083ae50930ca41f ;;
+    zapfast-0.24.1-aarch64.AppImage) expected_sha256=41056c9c97d6b2ae1634b6c6936b9dbdaa96c570ef6e51d4fbe0e21c09af93bf ;;
+    *) echo "No pinned digest for $asset" >&2; exit 1 ;;
+  esac
+  mkdir -p "$app_dir"
   curl -fL "$release/$asset" -o "$app_dir/$asset"
-  curl -fsSL "$release/checksums.txt" -o "$app_dir/checksums-${version}.txt"
-  expected_sha256=$(awk -v asset="$asset" '$2 == asset { print $1; exit }' "$app_dir/checksums-${version}.txt")
-  [[ "$expected_sha256" =~ ^[[:xdigit:]]{64}$ ]]
-  printf '%s  %s\n' "$expected_sha256" "$app_dir/$asset" | sha256sum --check --status -
-  printf '%s\n' "$expected_sha256" > "$app_dir/$asset.sha256"
+  actual_sha256=$(sha256sum -- "$app_dir/$asset" | awk '{ print $1 }')
+  [[ "$actual_sha256" == "$expected_sha256" ]] || { echo "SHA-256 verification failed for $asset" >&2; exit 1; }
   chmod +x "$app_dir/$asset"
   if [[ -L "$app_dir/zapfast-plus.AppImage" ]]; then
     ln -sfnT -- "$asset" "$app_dir/zapfast-plus.AppImage"
@@ -55,9 +57,10 @@ Install ZapFast Plus before enabling this widget. Choose either option:
 
 The widget follows only the explicit `zapfast-plus.AppImage` symlink. Before
 launching it, the script checks that the target has a versioned architecture
-filename and that its SHA-256 matches the adjacent `.sha256` sidecar. To update
-the AppImage, repeat the steps with a specific release version and update the
-symlink after verifying the new artifact. When both installs are valid, the
+filename and that its SHA-256 matches a digest pinned in the plugin source. It
+does not trust a checksum sidecar or a checksum downloaded with the AppImage.
+To use a newer AppImage release, first review its artifact and add its digest
+to the launch script and these instructions. When both installs are valid, the
 widget compares their local versions and launches the newer one; if versions
 match or cannot be determined, it runs `zapfast` from the AUR package.
 

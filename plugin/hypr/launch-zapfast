@@ -13,14 +13,20 @@ if [[ -e "$appimage_link" ]]; then
       candidate_version=${BASH_REMATCH[1]}
       candidate_arch=${BASH_REMATCH[4]}
       if [[ "$candidate_arch" == "$(uname -m)" ]]; then
-        checksum_file="${candidate}.sha256"
-        expected_hash=""
-        if [[ -f "$checksum_file" ]]; then
-          IFS= read -r expected_hash < "$checksum_file" || true
-        fi
+        # v0.24.1 digests are pinned here; never fetch expected hashes at launch.
+        case "$candidate_name" in
+          zapfast-0.24.1-x86_64.AppImage)
+            expected_hash=52f7f45afddadddf58dd60322defc91410abb463f030031a1083ae50930ca41f
+            ;;
+          zapfast-0.24.1-aarch64.AppImage)
+            expected_hash=41056c9c97d6b2ae1634b6c6936b9dbdaa96c570ef6e51d4fbe0e21c09af93bf
+            ;;
+          *)
+            expected_hash=""
+            ;;
+        esac
 
-        if [[ "$expected_hash" =~ ^[[:xdigit:]]{64}$ ]] && command -v sha256sum >/dev/null 2>&1; then
-          expected_hash=${expected_hash,,}
+        if [[ -n "$expected_hash" ]] && command -v sha256sum >/dev/null 2>&1; then
           actual_hash=$(sha256sum -- "$candidate" 2>/dev/null | awk '{ print $1 }' || true)
           if [[ "$actual_hash" == "$expected_hash" ]]; then
             appimage=$candidate
@@ -29,7 +35,7 @@ if [[ -e "$appimage_link" ]]; then
             echo "Ignoring ZapFast Plus AppImage with a SHA-256 mismatch: $candidate" >&2
           fi
         else
-          echo "Ignoring ZapFast Plus AppImage without a valid .sha256 sidecar: $candidate" >&2
+          echo "Ignoring ZapFast Plus AppImage without a pinned SHA-256: $candidate" >&2
         fi
       else
         echo "Ignoring ZapFast Plus AppImage for another architecture: $candidate" >&2
