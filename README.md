@@ -7,8 +7,9 @@ An Omarchy bar plugin for ZapFast Plus.
   shortcut closes its window to the tray.
 - Right-click offers **Close WhatsApp** (quit ZapFast Plus) and
   **Restart WhatsApp** (quit and relaunch ZapFast).
-- Toggle and restart prefer the newest executable `~/Applications/zapfast-*.AppImage`,
-  falling back to `zapfast` on `PATH` only when no AppImage is present.
+- Toggle and restart compare the local AppImage version in `~/Applications` with
+  the installed `zapfast` package version. They launch the newer one, preferring
+  the package when versions match or either version cannot be determined.
 - Does not use a special workspace or Chromium extensions.
 - Shows ZapFast's unread badge on the bar icon from its Unity LauncherEntry
   D-Bus update signals, with the StatusNotifierItem icon as the initial fallback.
@@ -29,8 +30,9 @@ Install ZapFast Plus before enabling this widget. Choose either option:
   chmod +x "$HOME/Applications"/zapfast-*.AppImage
   ```
 
-The widget launches the newest AppImage in `~/Applications` when one is present.
-Otherwise, it runs `zapfast` from `PATH` (provided by the AUR package).
+When both are installed, the widget compares their local versions and launches
+the newer one. If the versions match or cannot be determined, it runs `zapfast`
+from `PATH` (provided by the AUR package).
 
 ## Install the widget in Omarchy
 
