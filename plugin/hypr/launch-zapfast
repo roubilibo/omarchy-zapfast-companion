@@ -1,19 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-shopt -s nullglob
-images=()
-for image in "${HOME:?}/Applications"/zapfast-*.AppImage; do
-  [[ -f "$image" && -x "$image" ]] && images+=("$image")
-done
-
+appimage_link=${ZAPFAST_PLUS_APPIMAGE:-"${HOME:?}/Applications/zapfast-plus.AppImage"}
 appimage=""
 appimage_version=""
-if ((${#images[@]})); then
-  appimage=$(printf '%s\n' "${images[@]}" | sort -V | tail -n 1)
-  appimage_name=${appimage##*/}
-  if [[ "$appimage_name" =~ ^zapfast-(.+)-[^-]+\.AppImage$ ]]; then
-    appimage_version=${BASH_REMATCH[1]}
+
+if [[ -e "$appimage_link" ]]; then
+  candidate=$(readlink -f -- "$appimage_link" 2>/dev/null || true)
+  if [[ -f "$candidate" && -x "$candidate" ]]; then
+    candidate_name=${candidate##*/}
+    if [[ "$candidate_name" =~ ^zapfast-([0-9]+(\.[0-9]+)+([+-][0-9A-Za-z.-]+)?)-(x86_64|aarch64)\.AppImage$ ]]; then
+      candidate_version=${BASH_REMATCH[1]}
+      candidate_arch=${BASH_REMATCH[4]}
+      if [[ "$candidate_arch" == "$(uname -m)" ]]; then
+        checksum_file="${candidate}.sha256"
+        expected_hash=""
+        if [[ -f "$checksum_file" ]]; then
+          IFS= read -r expected_hash < "$checksum_file" || true
+        fi
+
+        if [[ "$expected_hash" =~ ^[[:xdigit:]]{64}$ ]] && command -v sha256sum >/dev/null 2>&1; then
+          expected_hash=${expected_hash,,}
+          actual_hash=$(sha256sum -- "$candidate" 2>/dev/null | awk '{ print $1 }' || true)
+          if [[ "$actual_hash" == "$expected_hash" ]]; then
+            appimage=$candidate
+            appimage_version=$candidate_version
+          else
+            echo "Ignoring ZapFast Plus AppImage with a SHA-256 mismatch: $candidate" >&2
+          fi
+        else
+          echo "Ignoring ZapFast Plus AppImage without a valid .sha256 sidecar: $candidate" >&2
+        fi
+      else
+        echo "Ignoring ZapFast Plus AppImage for another architecture: $candidate" >&2
+      fi
+    else
+      echo "Ignoring ZapFast Plus AppImage without a versioned x86_64/aarch64 filename: $candidate" >&2
+    fi
   fi
 fi
 
