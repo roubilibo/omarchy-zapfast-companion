@@ -1,84 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-appimage_link=${ZAPFAST_PLUS_APPIMAGE:-"${HOME:?}/Applications/zapfast-plus.AppImage"}
-appimage=""
-appimage_version=""
-
-if [[ -e "$appimage_link" ]]; then
-  candidate=$(readlink -f -- "$appimage_link" 2>/dev/null || true)
-  if [[ -f "$candidate" && -x "$candidate" ]]; then
-    candidate_name=${candidate##*/}
-    if [[ "$candidate_name" =~ ^zapfast-([0-9]+(\.[0-9]+)+([+-][0-9A-Za-z.-]+)?)-(x86_64|aarch64)\.AppImage$ ]]; then
-      candidate_version=${BASH_REMATCH[1]}
-      candidate_arch=${BASH_REMATCH[4]}
-      if [[ "$candidate_arch" == "$(uname -m)" ]]; then
-        # v0.24.1 digests are pinned here; never fetch expected hashes at launch.
-        case "$candidate_name" in
-          zapfast-0.24.1-x86_64.AppImage)
-            expected_hash=52f7f45afddadddf58dd60322defc91410abb463f030031a1083ae50930ca41f
-            ;;
-          zapfast-0.24.1-aarch64.AppImage)
-            expected_hash=41056c9c97d6b2ae1634b6c6936b9dbdaa96c570ef6e51d4fbe0e21c09af93bf
-            ;;
-          *)
-            expected_hash=""
-            ;;
-        esac
-
-        if [[ -n "$expected_hash" ]] && command -v sha256sum >/dev/null 2>&1; then
-          actual_hash=$(sha256sum -- "$candidate" 2>/dev/null | awk '{ print $1 }' || true)
-          if [[ "$actual_hash" == "$expected_hash" ]]; then
-            appimage=$candidate
-            appimage_version=$candidate_version
-          else
-            echo "Ignoring ZapFast Plus AppImage with a SHA-256 mismatch: $candidate" >&2
-          fi
-        else
-          echo "Ignoring ZapFast Plus AppImage without a pinned SHA-256: $candidate" >&2
-        fi
-      else
-        echo "Ignoring ZapFast Plus AppImage for another architecture: $candidate" >&2
-      fi
-    else
-      echo "Ignoring ZapFast Plus AppImage without a versioned x86_64/aarch64 filename: $candidate" >&2
-    fi
-  fi
-fi
-
-aur_executable=$(command -v zapfast || true)
-aur_version=""
-package_version=""
-if [[ -n "$aur_executable" ]] && command -v pacman >/dev/null 2>&1; then
-  aur_path=$(readlink -f -- "$aur_executable" 2>/dev/null || printf '%s' "$aur_executable")
-  aur_package=$(pacman -Qoq "$aur_path" 2>/dev/null || true)
-  if [[ -n "$aur_package" ]]; then
-    package_version=$(pacman -Q "$aur_package" 2>/dev/null | awk 'NR == 1 { print $2 }' || true)
-    aur_version=${package_version#*:}
-    if [[ "$aur_version" =~ ^(.+)-[0-9]+$ ]]; then
-      aur_version=${BASH_REMATCH[1]}
-    fi
-  fi
-fi
-
-if [[ -n "$appimage" && -n "$aur_executable" ]]; then
-  if [[ -n "$appimage_version" && -n "$aur_version" ]] && command -v vercmp >/dev/null 2>&1; then
-    comparison=$(vercmp "$aur_version" "$appimage_version" 2>/dev/null || true)
-    if [[ "$comparison" =~ ^-?[0-9]+$ ]] && ((comparison < 0)); then
-      exec "$appimage" "$@"
-    fi
-  fi
-
-  # Prefer the package when versions match or either version is unknown.
-  exec "$aur_executable" "$@"
-fi
-
-if [[ -n "$appimage" ]]; then
-  exec "$appimage" "$@"
-fi
-
-[[ -n "$aur_executable" ]] || {
-  echo "No ZapFast AppImage or zapfast executable was found." >&2
+aur_executable=/usr/bin/zapfast
+[[ -x "$aur_executable" ]] || {
+  echo "ZapFast Plus AUR binary not found at $aur_executable. Install it with: yay -S zapfast-plus-bin" >&2
   exit 127
 }
+
 exec "$aur_executable" "$@"
