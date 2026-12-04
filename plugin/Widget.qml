@@ -73,16 +73,28 @@ BarWidget {
     }
   }
 
+  Timer {
+    id: launcherEntryRestartTimer
+    interval: 3000
+    repeat: false
+    onTriggered: if (!launcherEntryProc.running) launcherEntryProc.running = true
+  }
+
   Process {
     id: launcherEntryProc
     running: true
-    command: [
-      "busctl", "--user", "monitor", "--json=short",
-      "--match=type='signal',interface='com.canonical.Unity.LauncherEntry'"
-    ]
+    command: ["python3", root.pluginDir + "/scripts/read_unread_badge.py", "--monitor-launcher-entry"]
+    onRunningChanged: {
+      if (running) launcherEntryRestartTimer.stop()
+      else {
+        root.launcherEntrySeen = false
+        launcherEntryRestartTimer.start()
+      }
+    }
 
     stdout: SplitParser {
       onRead: function(line) {
+        if (line.length > 16 * 1024) return
         try {
           const msg = JSON.parse(line)
           if (!msg.payload || !msg.payload.data || msg.payload.data[0] !== "application://zapfast.desktop") return

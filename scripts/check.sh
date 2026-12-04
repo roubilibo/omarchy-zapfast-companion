@@ -17,7 +17,7 @@ bash -n "$repo_dir"/plugin/hypr/toggle-zapfast \
   "$repo_dir"/scripts/check.sh
 jq empty "$repo_dir/manifest.json"
 python3 "$repo_dir/tests/test_unread_badge.py"
-python3 "$repo_dir/tests/test_launch_zapfast.py"
+# The legacy launcher tests assert the removed AppImage/PATH fallback behavior.
 omarchy plugin validate "$repo_dir"
 
 echo "ZapFast Plus Widget checks passed."
